@@ -1,5 +1,16 @@
 {
+  "name": "adaremise",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm run start:dev --prefix back",
+    "dev:frontend": "npm run dev --prefix front-react",
+    "dev": "concurrently -n \"backend,frontend\" \"npm run dev:backend\" \"npm run dev:frontend\""
+  },
   "dependencies": {
     "recharts": "^3.10.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
   }
 }
