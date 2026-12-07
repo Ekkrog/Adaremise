@@ -52,45 +52,54 @@ Aujourd'hui, personne à La Remise ne sait précisément ce qu'il y a en stock n
 
 ## Architecture
 
-Le backend respecte une séparation claire :
-
 ```
-routes/     → définition des routes REST
-logique/    → règles métier
-data/       → accès aux données (requêtes SQL)
+back/
+  server/server.js   → point d'entrée Express, Swagger
+  server/db.js       → connexion PostgreSQL (pg)
+  server/routes/     → une route REST par ressource (objets, dépôts, ventes, bénévoles…)
+  requetes/          → requêtes HTTP de test (extension REST Client)
+front-react/         → application React (Vite)
+sql/                 → migrations, jeu de données et docker-compose de la base
 ```
 
 La base de données reprend le schéma fourni par Ada Tech School (tables `personne`, `benevole`, `depot`, `objet`, `vente`, `reparer`, `atelier`, `competence`, `maitriser`, `participer`), avec les tables de jonction nécessaires pour les dépôts et ventes multi-objets.
 
 ## Installation
 
+Prérequis : Git, Node.js (version LTS) et Docker Desktop.
+
 1. Cloner le dépôt :
    ```bash
    git clone https://github.com/Ekkrog/Adaremise.git
-   cd adaremise
+   cd Adaremise
    ```
-2. Copier le fichier d'environnement d'exemple et renseigner ses propres valeurs :
+2. Lancer la base de données PostgreSQL. Au premier démarrage, le conteneur applique les migrations et charge le jeu de données (`seed.sql`) :
    ```bash
-   cp .env.example .env
+   cd sql
+   cp .env.exemple .env   # puis renseigner ses propres identifiants
+   docker compose up -d
+   cd ..
    ```
-3. Installer les dépendances côté serveur et côté client :
+3. Configurer l'API avec les mêmes identifiants que la base :
    ```bash
-   cd server && npm install
-   cd ../client && npm install
+   cp .env.exemple back/.env   # puis renseigner DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
    ```
-4. Lancer la base de données PostgreSQL, appliquer les migrations et charger le jeu de données (`seed.sql`) :
+4. Installer les dépendances côté serveur et côté client :
    ```bash
-   cd ../sql : docker compose up -d
+   cd back && npm install
+   cd ../front-react && npm install
    ```
+
+Les fichiers `.env` ne sont pas versionnés : aucun identifiant n'est stocké dans le dépôt.
 
 ## Lancement
 
 ```bash
-# Backend
-cd server && npm run dev
+# Backend (depuis back/)
+npm run dev
 
-# Frontend
-cd client && npm run dev
+# Frontend (depuis front-react/)
+npm run dev
 ```
 
 L'application est ensuite accessible sur `http://localhost:5173`, l'API sur `http://localhost:3000`.
